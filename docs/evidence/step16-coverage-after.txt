@@ -1,0 +1,46 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\arsla\CPS-6002-Group-Project
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.14.10, cov-7.1.0
+collected 200 items
+
+tests\integration\test_audit_logging.py ..............                   [  7%]
+tests\integration\test_booking_pages.py ...........                      [ 12%]
+tests\integration\test_lockout_pages.py ...........                      [ 18%]
+tests\integration\test_roles_pages.py ...........                        [ 23%]
+tests\integration\test_security_pages.py ...............                 [ 31%]
+tests\integration\test_smoke_pages.py ....                               [ 33%]
+tests\integration\test_status_pages.py ......                            [ 36%]
+tests\test_seed.py .                                                     [ 36%]
+tests\test_smoke.py ...                                                  [ 38%]
+tests\unit\test_audit_unit.py ......                                     [ 41%]
+tests\unit\test_booking_rules_unit.py .......................            [ 52%]
+tests\unit\test_lockout_unit.py ...                                      [ 54%]
+tests\unit\test_permissions_unit.py .................................    [ 70%]
+tests\unit\test_status_rules_unit.py ................................... [ 88%]
+......                                                                   [ 91%]
+tests\unit\test_user_validation_unit.py ..................               [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.7-final-0 _______________
+
+Name                   Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------
+app\__init__.py           32      0      0      0   100%
+app\audit.py              18      0      2      0   100%
+app\auth.py               70      2     18      1    97%   43, 64
+app\booking.py            99      1     38      2    98%   55, 107->109
+app\errors.py             13      0      0      0   100%
+app\extensions.py          9      0      0      0   100%
+app\logging_setup.py      25      0      2      0   100%
+app\models.py             97      6      0      0    94%   49, 77, 96, 116, 135, 152
+app\permissions.py        18      0      4      0   100%
+app\routes.py              8      0      0      0   100%
+app\seed.py               52     15     10      0    66%   27-29, 35-50
+app\status.py             42      0      8      0   100%
+app\users.py              50      0     16      1    98%   67->78
+------------------------------------------------------------------
+TOTAL                    533     24     98      4    95%
+============================ 200 passed in 31.20s =============================
