@@ -50,6 +50,8 @@ jobs:
           pytest
           --junitxml=reports/junit.xml
           --cov=app
+          --cov-branch
+          --cov-fail-under=85
           --cov-report=term-missing
           --cov-report=xml:reports/coverage.xml
           --cov-report=html:reports/htmlcov

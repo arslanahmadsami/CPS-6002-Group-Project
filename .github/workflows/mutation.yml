@@ -1,0 +1,55 @@
+# Mutation testing with mutmut. mutmut makes many small changes (mutants) to
+# the rule functions, for example < to <=, and runs the tests against each one.
+# A mutant that no test notices "survives" and points to a gap in the tests.
+# It takes a few minutes, so it is not part of the checks on every pull request.
+name: Mutation testing
+
+on:
+  workflow_dispatch:   # run by hand from the Actions tab
+  push:
+    branches: [main, Arslan]
+    paths:
+      - "app/**"
+      - "tests/**"
+      - "setup.cfg"
+      - "tools/mutation_summary.py"
+      - ".github/workflows/mutation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mutmut:
+    name: Mutation testing (mutmut)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run mutmut
+        run: mutmut run
+
+      - name: Mutation score and surviving mutants (fails below 90%)
+        run: |
+          mkdir -p reports
+          mutmut export-cicd-stats
+          cp mutants/mutmut-cicd-stats.json reports/
+          status=0
+          python tools/mutation_summary.py --min-score 90 > reports/mutation-report.md || status=$?
+          cat reports/mutation-report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Save mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: reports/

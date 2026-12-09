@@ -38,3 +38,4 @@ cypress/reports/
 # Performance test results (summaries are copied to docs/evidence)
 perf/results/
 jmeter.log
+mutants/
