@@ -48,6 +48,7 @@ Unit level: `can(user, action)` in `app/permissions.py`. Automated test: `tests/
 | TC-R-30 | R-01 | staff | manage_users | Refused | |
 | TC-R-31 | R-02 | not logged in | every action | Refused | |
 | TC-R-32 | R-01 | admin | an unknown action name | Refused (fail closed) | |
+| TC-R-33 | R-01 | Something that is not a user (no login information) | view_equipment | Refused (fail closed) | |
 
 ## B. EP and BVA: Add user form (R6.5)
 
@@ -72,6 +73,7 @@ Unit level: `validate_new_user()` in `app/users.py`. Boundaries: name 1 to 100 c
 | TC-U-15 | R-09 | Role | `superadmin` | EP (invalid) | Refused: "Choose a valid role." | |
 | TC-U-16 | R-09 | Role | Empty | EP (invalid) | Refused: "Choose a valid role." | |
 | TC-U-17 | R-12 | Stored password | A user saved with a known password | Security | The stored value is not the password, and the password check accepts it | |
+| TC-U-18 | R-08 | All fields | Form with every field missing (tampered) | EP (missing input) | Refused: all four messages; nothing filled in | |
 
 ## C. BVA: booking times (R2.2 to R2.4, R2.6)
 
@@ -94,6 +96,10 @@ Unit level: `overlaps()` and `booking_errors()` in `app/booking.py`, with a fixe
 | TC-B-13 | R-16 | R2.2 | Start "now" + 1 minute | Accepted | |
 | TC-B-14 | R-16 | R2.2 | Start the day before "now" | Refused: "The start time must be in the future." | |
 | TC-B-15 | R-18 | R2.6 | A cancelled booking 13:00 to 14:00 exists; new booking 13:00 to 14:00 | Accepted | |
+| TC-B-16 | R-13 | R2.4 | Different equipment at the same time as an existing booking | Accepted (clash is per equipment) | |
+| TC-B-17 | R-21 | R2.1 | No equipment chosen | Refused: exactly "Choose a piece of equipment." | |
+| TC-B-18 | R-21 | R2.2 | Valid start, missing or invalid end time | Refused: exactly "Enter a valid date, start time and end time." (no crash) | |
+| TC-B-19 | R-21 | R2.2 | Missing or invalid start, valid end time | Refused: exactly "Enter a valid date, start time and end time." (no crash) | |
 
 ## D. EP: which equipment can be booked (R2.5)
 
@@ -150,6 +156,12 @@ All 16 pairs of statuses are tested: the 8 arrows (allowed), the 4 missing arrow
 | TC-S-20 | R-24 | Logged-out user changes a status | | Sent to the login page; status unchanged | |
 | TC-S-21 | R-23 | Status change for equipment that does not exist | | 404 Not Found | |
 | TC-S-22 | R-24 | Staff opens the status page | | Statuses shown; no change controls | |
+| TC-S-23 | R-09 | `broken` (bad stored value) | available | Refused (no crash) | |
+| TC-S-24 | R-23 | available | (dropdown options) | booked, under_maintenance, out_of_service | |
+| TC-S-25 | R-23 | booked | (dropdown options) | available, under_maintenance | |
+| TC-S-26 | R-23 | under_maintenance | (dropdown options) | available, out_of_service | |
+| TC-S-27 | R-23 | out_of_service | (dropdown options) | under_maintenance | |
+
 
 ## F. Page access and login (R6.1 to R6.5)
 
@@ -200,6 +212,10 @@ Integration level. Automated test: `tests/integration/test_security_pages.py`.
 | TC-SEC-08 | R-03 | I | Wrong password vs unknown email | Same message and same status (401) | |
 | TC-SEC-09 | R-20 | I | Staff opens the booking list | Only their own bookings are shown; no "Booked by" column | |
 | TC-SEC-10 | R-02 | E | Logged-out user opens `/status/`, `/bookings/` and `/bookings/new` | Sent to the login page | |
+| TC-SEC-11 | R-29 | S | Login with `?next=/bookings/` (a page on this site) | Sent to `/bookings/` | |
+| TC-SEC-12 | R-29 | S | Login with `?next=/\evil.example` (browsers read `\` as `/`) | Sent to the home page | |
+| TC-SEC-13 | R-29 | S | Login with `?next=///evil.example` | Sent to the home page | |
+| TC-SEC-14 | R-29 | S | Login with `?next=evil.example` (no leading `/`) | Sent to the home page | |
 
 ## I. Smoke tests
 
@@ -235,3 +251,8 @@ Integration level, `tests/integration/test_lockout_pages.py`. TC-K-01 (5 failure
 | TC-L-07 | R-04 | Another account after one is locked | EP | Logs in normally | |
 | TC-L-08 | R-11 | 5 wrong passwords | | Audit event `account_locked` | |
 | TC-L-09 | R-03 | 6 failures with an unknown email | Error guessing | Normal "Invalid email or password"; nothing locked | |
+| TC-L-10 | R-04 | Lock end: 1 second before | Locked | |
+| TC-L-11 | R-04 | Lock end: exactly at 15 minutes | Not locked (our decision; R6.6 does not say) | |
+| TC-L-12 | R-04 | Lock end: 1 second after | Not locked | |
+| TC-L-13 | R-04 | After a lock ends, 4 more wrong passwords | Not locked: 5 in a row are needed again (R6.6) | |
+| TC-L-14 | R-11 | Account locked | Logged as a warning (R8.1) | |

@@ -1,11 +1,12 @@
-"""BVA and EP for booking rules (R2.2 to R2.6), TC-B-01 to TC-B-15 and TC-E-01 to TC-E-04."""
+"""BVA and EP for booking rules (R2.2 to R2.6), TC-B-01 to TC-B-19 and TC-E-01 to TC-E-04."""
 
 from datetime import datetime
 
 import pytest
 
-from app.booking import booking_errors
+from app.booking import booking_errors, find_clash
 
+# Fixed "now" so results never depend on the day the tests run
 NOW = datetime(2026, 12, 9, 9, 0)
 
 
@@ -72,6 +73,30 @@ def test_time_rules(equipment, start, end, expected_error):
         assert errors == []
     else:
         assert errors == [expected_error]
+
+
+def test_tc_b_16_other_equipment_at_the_same_time_is_allowed(existing_booking, equipment):
+    # R2.4 is per piece of equipment
+    assert find_clash(existing_booking, at(10, 10), at(10, 11)) is not None
+    assert find_clash(equipment["booked"], at(10, 10), at(10, 11)) is None
+
+
+@pytest.mark.parametrize(
+    "has_equipment, start, end, message",
+    [
+        pytest.param(False, at(10, 14), at(10, 15), "Choose a piece of equipment.", id="TC-B-17"),
+        pytest.param(
+            True, at(10, 14), None, "Enter a valid date, start time and end time.", id="TC-B-18"
+        ),
+        pytest.param(
+            True, None, at(10, 15), "Enter a valid date, start time and end time.", id="TC-B-19"
+        ),
+    ],
+)
+def test_missing_values(equipment, has_equipment, start, end, message):
+    item = equipment["available"] if has_equipment else None
+
+    assert booking_errors(item, start, end, now=NOW) == [message]
 
 
 def test_tc_b_15_cancelled_booking_does_not_block(users, equipment, make_booking):

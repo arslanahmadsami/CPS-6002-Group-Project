@@ -1,11 +1,14 @@
-"""State transition tests for equipment status (R5.2, R5.3), TC-S-01 to TC-S-17."""
+"""State transition tests for equipment status (R5.2, R5.3).
+
+TC-S-01 to TC-S-17 and TC-S-23 to TC-S-27. TC-S-18 to TC-S-22 are page tests.
+"""
 
 import pytest
 
 from app.models import Equipment
-from app.status import change_status, is_allowed_transition
+from app.status import change_status, is_allowed_transition, next_statuses
 
-# All 16 pairs of statuses(TC-S-01 to TC-S-16), expected results from R5.2
+# All 16 pairs of statuses, expected results from R5.2
 TRANSITIONS = [
     pytest.param("available", "booked", True, id="TC-S-01"),
     pytest.param("available", "under_maintenance", True, id="TC-S-02"),
@@ -78,3 +81,23 @@ def test_tc_s_17_unknown_status_is_refused():
 
     assert change_status(item, "broken") == "'broken' is not a valid status."
     assert item.status == "available"
+
+
+def test_tc_s_23_unknown_current_status_is_refused_not_crashed():
+    assert is_allowed_transition("broken", "available") is False
+
+
+# Options shown in the status dropdown, from R5.2
+@pytest.mark.parametrize(
+    "current, options",
+    [
+        pytest.param(
+            "available", ["booked", "under_maintenance", "out_of_service"], id="TC-S-24"
+        ),
+        pytest.param("booked", ["available", "under_maintenance"], id="TC-S-25"),
+        pytest.param("under_maintenance", ["available", "out_of_service"], id="TC-S-26"),
+        pytest.param("out_of_service", ["under_maintenance"], id="TC-S-27"),
+    ],
+)
+def test_dropdown_options(current, options):
+    assert next_statuses(current) == options

@@ -1,4 +1,4 @@
-"""Security tests from the threat model, TC-SEC-01 to TC-SEC-10.
+"""Security tests from the threat model, TC-SEC-01 to TC-SEC-14.
 
 TC-SEC-03 is the same check as TC-S-18, so it is covered in test_status_pages.py.
 """
@@ -69,16 +69,32 @@ def test_tc_sec_02_tampered_status_change_is_refused(client, users, equipment, l
     [
         pytest.param("https://evil.example", id="TC-SEC-04"),
         pytest.param("//evil.example", id="TC-SEC-05"),
+        # Browsers read a backslash as a slash, and ignore extra slashes
+        pytest.param("/\\evil.example", id="TC-SEC-12"),
+        pytest.param("///evil.example", id="TC-SEC-13"),
+        pytest.param("evil.example", id="TC-SEC-14"),
     ],
 )
 def test_login_ignores_outside_redirects(client, users, next_page):
     response = client.post(
-        f"/login?next={next_page}",
+        "/login",
+        query_string={"next": next_page},
         data={"email": "staff@test.example", "password": PASSWORD},
     )
 
     assert response.status_code == 302
     assert response.headers["Location"] == "/"
+
+
+def test_tc_sec_11_login_returns_to_a_page_on_this_site(client, users):
+    response = client.post(
+        "/login",
+        query_string={"next": "/bookings/"},
+        data={"email": "staff@test.example", "password": PASSWORD},
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/bookings/"
 
 
 def test_tc_sec_06_logout_by_get_is_refused(client, users, login):

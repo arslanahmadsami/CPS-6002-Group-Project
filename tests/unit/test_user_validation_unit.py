@@ -1,4 +1,4 @@
-"""EP and BVA for the Add user form (R6.5), TC-U-01 to TC-U-17."""
+"""EP and BVA for the Add user form (R6.5), TC-U-01 to TC-U-18."""
 
 import pytest
 
@@ -66,6 +66,19 @@ def test_duplicate_email_is_refused(users, email):
     _, errors = validate_new_user(valid_form(email=email))
 
     assert errors == {"email": "A user with this email already exists."}
+
+
+def test_tc_u_18_missing_fields_are_reported_not_filled_in(app):
+    # A tampered form can leave fields out completely
+    cleaned, errors = validate_new_user({})
+
+    assert cleaned == {"name": "", "email": "", "role": "", "password": ""}
+    assert errors == {
+        "name": "Name is required.",
+        "email": "Enter a valid email address.",
+        "role": "Choose a valid role.",
+        "password": "Password must be at least 8 characters.",
+    }
 
 
 def test_tc_u_17_password_is_stored_as_a_hash(app):

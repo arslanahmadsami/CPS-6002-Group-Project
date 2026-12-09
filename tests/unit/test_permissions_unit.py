@@ -1,4 +1,4 @@
-"""Decision table for role permissions (R6.2), TC-R-01 to TC-R-32."""
+"""Decision table for role permissions (R6.2), TC-R-01 to TC-R-33."""
 
 import pytest
 from flask_login import AnonymousUserMixin
@@ -60,3 +60,8 @@ def test_tc_r_32_unknown_action_is_refused_even_for_admin():
     admin = User(name="Test", email="admin@test.example", role="admin")
 
     assert can(admin, "delete_everything") is False
+
+
+def test_tc_r_33_something_that_is_not_a_user_is_refused():
+    # Fail closed: no is_authenticated attribute means no access
+    assert can(object(), "view_equipment") is False
