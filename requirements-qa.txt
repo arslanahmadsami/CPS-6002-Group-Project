@@ -1,0 +1,6 @@
+# Extra quality tools that are run by hand, not in CI:
+#   locust  - load experiments (perf/)
+#   mutmut  - mutation analysis (settings in setup.cfg)
+-r requirements-dev.txt
+locust==2.48.0
+mutmut==3.10.0

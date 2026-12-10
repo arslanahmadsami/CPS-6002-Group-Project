@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1>Reports</h1>
+  <p>Figures for {{ report.on_date.isoformat() }}.</p>
+
+  <form method="get" class="search-form" data-testid="period-form">
+    <div class="field">
+      <label for="days">Period in days (1 to 365)</label>
+      <input type="number" id="days" name="days" min="1" max="365" value="{{ report.period_days }}"
+             {% if error %}aria-invalid="true" aria-describedby="days-error"{% endif %}>
+      {% if error %}<p class="field-error" id="days-error" data-testid="period-error">{{ error }}</p>{% endif %}
+    </div>
+    <button type="submit">Update</button>
+    <a href="{{ url_for('reports.summary_csv', days=report.period_days) }}" data-testid="csv-link">Download CSV</a>
+  </form>
+
+  <h2>Equipment</h2>
+  <table data-testid="report-equipment">
+    <caption>Equipment by status ({{ report.availability_percent }}% in service)</caption>
+    <thead><tr><th scope="col">Status</th><th scope="col">Count</th></tr></thead>
+    <tbody>
+      {% for s, n in report.equipment_by_status.items() %}
+        <tr><th scope="row">{{ status_labels[s] }}</th><td data-testid="eq-{{ s }}">{{ n }}</td></tr>
+      {% endfor %}
+      <tr class="total"><th scope="row">Total</th><td data-testid="eq-total">{{ report.equipment_total }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Faults</h2>
+  <p data-testid="faults-in-period">{{ report.faults_in_period }} fault{{ '' if report.faults_in_period == 1 else 's' }} reported in the last {{ report.period_days }} day{{ '' if report.period_days == 1 else 's' }}.</p>
+  <table data-testid="report-faults">
+    <caption>Unresolved faults by severity</caption>
+    <thead><tr><th scope="col">Severity</th><th scope="col">Count</th></tr></thead>
+    <tbody>
+      {% for s, n in report.unresolved_by_severity.items() %}
+        <tr><th scope="row">{{ s | capitalize }}</th><td data-testid="fault-{{ s }}">{{ n }}</td></tr>
+      {% endfor %}
+      <tr class="total"><th scope="row">Total</th><td data-testid="fault-total">{{ report.unresolved_total }}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Maintenance</h2>
+  <table data-testid="report-tasks">
+    <caption>Maintenance tasks by status</caption>
+    <thead><tr><th scope="col">Status</th><th scope="col">Count</th></tr></thead>
+    <tbody>
+      {% for s, n in report.tasks_by_status.items() %}
+        <tr><th scope="row">{{ task_labels[s] }}</th><td data-testid="task-{{ s }}">{{ n }}</td></tr>
+      {% endfor %}
+      <tr class="total"><th scope="row">Total</th><td data-testid="task-total">{{ report.tasks_total }}</td></tr>
+    </tbody>
+  </table>
+  <p data-testid="completed-summary">In the period: {{ report.completed_in_period }} completed ({{ report.completed_on_time }} on time, {{ report.completed_late }} late).</p>
+
+  <h3 data-testid="overdue-heading">Overdue tasks: {{ report.overdue_total }}</h3>
+  {% if report.overdue_tasks %}
+    <ul data-testid="overdue-list">
+      {% for task, days in report.overdue_tasks %}
+        <li>{{ task.equipment.asset_tag }}: {{ task.description }} (due {{ task.due_date.isoformat() }}, {{ days }} day{{ '' if days == 1 else 's' }} overdue)</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

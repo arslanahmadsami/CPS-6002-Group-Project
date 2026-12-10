@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field_error, invalid, error_summary %}
+
+{% block title %}Report a fault | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1>Report a fault</h1>
+  <p>High and critical faults take the equipment out of use and schedule a maintenance task automatically.</p>
+  {{ error_summary(errors) }}
+
+  <form method="post" novalidate data-testid="fault-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label for="equipment_id">Equipment</label>
+      <select id="equipment_id" name="equipment_id" {{ invalid(errors, 'equipment_id') }}>
+        <option value="">Choose equipment</option>
+        {% for item in equipment %}
+          <option value="{{ item.id }}" {% if item.id == form.equipment_id %}selected{% endif %}>{{ item.asset_tag }}: {{ item.name }} ({{ item.location }})</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'equipment_id') }}
+    </div>
+
+    <div class="field">
+      <label for="title">Title</label>
+      <p class="hint" id="title-hint">5 to 120 characters, for example "No signal on channel 2"</p>
+      <input type="text" id="title" name="title" value="{{ form.title }}" required {{ invalid(errors, 'title', 'title-hint') }}>
+      {{ field_error(errors, 'title') }}
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <p class="hint" id="description-hint">10 to 1000 characters: what happened and when</p>
+      <textarea id="description" name="description" rows="4" required {{ invalid(errors, 'description', 'description-hint') }}>{{ form.description }}</textarea>
+      {{ field_error(errors, 'description') }}
+    </div>
+
+    <fieldset class="field" {% if errors.get('severity') %}aria-describedby="severity-error"{% endif %}>
+      <legend>Severity</legend>
+      {% for s in severities %}
+        <div class="radio">
+          <input type="radio" id="severity-{{ s }}" name="severity" value="{{ s }}" {% if s == form.severity %}checked{% endif %}>
+          <label for="severity-{{ s }}">{{ severity_labels[s] }}</label>
+        </div>
+      {% endfor %}
+      {{ field_error(errors, 'severity') }}
+    </fieldset>
+
+    <button type="submit" data-testid="fault-submit">Report fault</button>
+    <a href="{{ url_for('faults.list_faults') }}">Cancel</a>
+  </form>
+{% endblock %}

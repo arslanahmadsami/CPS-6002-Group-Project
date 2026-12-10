@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Faults | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1>Fault reports</h1>
+  <p><a class="button" href="{{ url_for('faults.new_fault') }}" data-testid="new-fault">Report a fault</a></p>
+
+  <nav aria-label="Filter faults" class="filters">
+    <a href="{{ url_for('faults.list_faults') }}" {% if show != 'all' %}aria-current="page"{% endif %}>Unresolved</a>
+    <a href="{{ url_for('faults.list_faults', show='all') }}" {% if show == 'all' %}aria-current="page"{% endif %}>All</a>
+  </nav>
+
+  {% if faults %}
+    <div class="table-scroll" role="region" aria-label="Fault reports" tabindex="0">
+      <table data-testid="faults-table">
+        <caption>{{ 'All' if show == 'all' else 'Unresolved' }} fault reports</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Equipment</th>
+            <th scope="col">Title</th>
+            <th scope="col">Severity</th>
+            <th scope="col">Status</th>
+            <th scope="col">Reported</th>
+            {% if can_manage %}<th scope="col">Update</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for fault in faults %}
+            <tr data-testid="fault-row-{{ fault.id }}">
+              <td>{{ fault.id }}</td>
+              <td><a href="{{ url_for('equipment.view_equipment', equipment_id=fault.equipment_id) }}">{{ fault.equipment.asset_tag }}</a></td>
+              <td>{{ fault.title }}</td>
+              <td><span class="severity severity-{{ fault.severity }}">{{ severity_labels[fault.severity] }}</span></td>
+              <td data-testid="fault-status-{{ fault.id }}">{{ status_labels[fault.status] }}</td>
+              <td>{{ fault.created_at.strftime('%Y-%m-%d') }} by {{ fault.reported_by.name }}</td>
+              {% if can_manage %}
+                <td>
+                  {# Workflow order, so the usual next step is the default (defect DEF-B07) #}
+                  {% set options = status_labels | select('in', transitions[fault.status]) | list %}
+                  {% if options %}
+                    <form method="post" action="{{ url_for('faults.update_fault_status', fault_id=fault.id) }}" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <label for="fault-select-{{ fault.id }}" class="visually-hidden">New status for fault {{ fault.id }}</label>
+                      <select id="fault-select-{{ fault.id }}" name="status" data-testid="fault-select-{{ fault.id }}">
+                        {% for option in options %}<option value="{{ option }}">{{ status_labels[option] }}</option>{% endfor %}
+                      </select>
+                      <button type="submit" data-testid="fault-update-{{ fault.id }}">Update<span class="visually-hidden"> fault {{ fault.id }}</span></button>
+                    </form>
+                  {% endif %}
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p data-testid="no-faults">No fault reports to show.</p>
+  {% endif %}
+{% endblock %}

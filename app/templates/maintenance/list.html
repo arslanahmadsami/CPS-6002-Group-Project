@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1>Maintenance tasks</h1>
+  <p><a class="button" href="{{ url_for('maintenance.new_task') }}" data-testid="new-task">Schedule maintenance</a></p>
+
+  {% if overdue_count %}
+    <p class="warning" data-testid="overdue-banner">
+      <strong>{{ overdue_count }} task{{ '' if overdue_count == 1 else 's' }} overdue.</strong>
+      <a href="{{ url_for('maintenance.list_tasks', show='overdue') }}">Show overdue tasks</a>
+    </p>
+  {% endif %}
+
+  <nav aria-label="Filter tasks" class="filters">
+    <a href="{{ url_for('maintenance.list_tasks') }}" {% if show not in ('overdue', 'all') %}aria-current="page"{% endif %}>Open</a>
+    <a href="{{ url_for('maintenance.list_tasks', show='overdue') }}" {% if show == 'overdue' %}aria-current="page"{% endif %}>Overdue</a>
+    <a href="{{ url_for('maintenance.list_tasks', show='all') }}" {% if show == 'all' %}aria-current="page"{% endif %}>All</a>
+  </nav>
+
+  {% if tasks %}
+    <div class="table-scroll" role="region" aria-label="Maintenance tasks" tabindex="0">
+      <table data-testid="tasks-table">
+        <caption>Maintenance tasks (today is {{ today.isoformat() }})</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Equipment</th>
+            <th scope="col">Task</th>
+            <th scope="col">Technician</th>
+            <th scope="col">Due</th>
+            <th scope="col">Status</th>
+            <th scope="col">Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+            {% set late = is_overdue(task, today) %}
+            <tr data-testid="task-row-{{ task.id }}" {% if late %}class="overdue"{% endif %}>
+              <td>{{ task.id }}</td>
+              <td><a href="{{ url_for('equipment.view_equipment', equipment_id=task.equipment_id) }}">{{ task.equipment.asset_tag }}</a></td>
+              <td>{{ task.description }}</td>
+              <td>{{ task.technician.name if task.technician else "Unassigned" }}</td>
+              <td>
+                {{ task.due_date.isoformat() }}
+                {% if late %}
+                  {% set n = days_overdue(task, today) %}
+                  <strong class="overdue-label" data-testid="overdue-{{ task.id }}">Overdue by {{ n }} day{{ '' if n == 1 else 's' }}</strong>
+                {% endif %}
+              </td>
+              <td data-testid="task-status-{{ task.id }}">{{ status_labels[task.status] }}</td>
+              <td>
+                {# Workflow order, so the usual next step is the default (defect DEF-B07) #}
+                {% set options = status_labels | select('in', transitions[task.status]) | list %}
+                {% if options %}
+                  <form method="post" action="{{ url_for('maintenance.update_task_status', task_id=task.id, show=show) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="task-select-{{ task.id }}" class="visually-hidden">New status for task {{ task.id }}</label>
+                    <select id="task-select-{{ task.id }}" name="status" data-testid="task-select-{{ task.id }}">
+                      {% for option in options %}<option value="{{ option }}">{{ status_labels[option] }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" data-testid="task-update-{{ task.id }}">Update<span class="visually-hidden"> task {{ task.id }}</span></button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p data-testid="no-tasks">No maintenance tasks to show.</p>
+  {% endif %}
+{% endblock %}

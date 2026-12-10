@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field_error, invalid, error_summary %}
+
+{% block title %}Schedule maintenance | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1>Schedule maintenance</h1>
+  {{ error_summary(errors) }}
+
+  <form method="post" novalidate data-testid="task-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label for="equipment_id">Equipment</label>
+      <select id="equipment_id" name="equipment_id" {{ invalid(errors, 'equipment_id') }}>
+        <option value="">Choose equipment</option>
+        {% for item in equipment %}
+          <option value="{{ item.id }}" {% if item.id == form.equipment_id %}selected{% endif %}>{{ item.asset_tag }}: {{ item.name }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'equipment_id') }}
+    </div>
+
+    <div class="field">
+      <label for="description">Task</label>
+      <p class="hint" id="description-hint">5 to 200 characters, for example "Annual safety service"</p>
+      <input type="text" id="description" name="description" value="{{ form.description }}" required {{ invalid(errors, 'description', 'description-hint') }}>
+      {{ field_error(errors, 'description') }}
+    </div>
+
+    <div class="field">
+      <label for="due_date">Due date</label>
+      <p class="hint" id="due_date-hint">From today ({{ today.isoformat() }}) to {{ max_date.isoformat() }}</p>
+      <input type="date" id="due_date" name="due_date" required
+             value="{{ form.due_date.isoformat() if form.due_date else '' }}"
+             min="{{ today.isoformat() }}" max="{{ max_date.isoformat() }}"
+             {{ invalid(errors, 'due_date', 'due_date-hint') }}>
+      {{ field_error(errors, 'due_date') }}
+    </div>
+
+    <div class="field">
+      <label for="technician_id">Technician (optional)</label>
+      <select id="technician_id" name="technician_id" {{ invalid(errors, 'technician_id') }}>
+        <option value="">Unassigned</option>
+        {% for user in technicians %}
+          <option value="{{ user.id }}" {% if user.id == form.technician_id %}selected{% endif %}>{{ user.name }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'technician_id') }}
+    </div>
+
+    <button type="submit" data-testid="task-submit">Schedule task</button>
+    <a href="{{ url_for('maintenance.list_tasks') }}">Cancel</a>
+  </form>
+{% endblock %}

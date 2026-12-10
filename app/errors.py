@@ -16,6 +16,9 @@ def register_error_handlers(app):
 
     @app.errorhandler(500)
     def server_error(error):
-        # Flask has already logged the full error; the user only sees a reference
+        # Undo any half-finished database change so the next request starts clean.
         db.session.rollback()
-        return render_template("errors/500.html", request_id=g.get("request_id", "-")), 500
+        # Rendered without context processors so it works when the database fails (DEF-B03).
+        return app.jinja_env.get_template("errors/500.html").render(
+            request_id=g.get("request_id", "-")
+        ), 500

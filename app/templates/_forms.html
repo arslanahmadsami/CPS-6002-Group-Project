@@ -1,0 +1,27 @@
+{# Form helpers shared by the equipment, fault and maintenance forms. #}
+
+{% macro field_error(errors, name) %}
+  {% if errors.get(name) %}
+    <p class="field-error" id="{{ name }}-error" data-testid="error-{{ name }}">{{ errors[name] }}</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro invalid(errors, name, hint=None) -%}
+  {%- set ids = [] -%}
+  {%- if hint %}{% set ids = ids + [hint] %}{% endif -%}
+  {%- if errors.get(name) %}{% set ids = ids + [name ~ '-error'] %} aria-invalid="true"{% endif -%}
+  {%- if ids %} aria-describedby="{{ ids | join(' ') }}"{% endif -%}
+{%- endmacro %}
+
+{% macro error_summary(errors) %}
+  {% if errors %}
+    <div class="error-summary" role="alert" data-testid="form-errors">
+      <p class="error">Please correct the errors below.</p>
+      <ul>
+        {% for name, message in errors.items() %}
+          <li><a href="#{{ 'severity-low' if name == 'severity' else name }}">{{ message }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{% endmacro %}

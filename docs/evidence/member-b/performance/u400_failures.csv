@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/login [POST],CatchResponseError('login failed'),1,2026-12-08T11:54:41Z,2026-12-08T11:54:41Z
+GET,/login [GET],"ConnectionResetError(104, 'Connection reset by peer')",6,2026-12-08T11:54:41Z,2026-12-08T11:54:41Z

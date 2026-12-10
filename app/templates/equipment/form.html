@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field_error, invalid, error_summary %}
+
+{% block title %}{{ "Edit " ~ item.asset_tag if item else "Add equipment" }} | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1>{{ "Edit " ~ item.asset_tag if item else "Add equipment" }}</h1>
+  {{ error_summary(errors) }}
+
+  <form method="post" novalidate data-testid="equipment-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label for="asset_tag">Asset tag</label>
+      <p class="hint" id="asset_tag-hint">2 to 5 letters, a dash and 3 digits, for example MIC-001</p>
+      <input type="text" id="asset_tag" name="asset_tag" value="{{ form.asset_tag }}" required
+             autocomplete="off" {{ invalid(errors, 'asset_tag', 'asset_tag-hint') }}>
+      {{ field_error(errors, 'asset_tag') }}
+    </div>
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="{{ form.name }}" required {{ invalid(errors, 'name') }}>
+      {{ field_error(errors, 'name') }}
+    </div>
+
+    <div class="field">
+      <label for="location">Location</label>
+      <input type="text" id="location" name="location" value="{{ form.location }}" required {{ invalid(errors, 'location') }}>
+      {{ field_error(errors, 'location') }}
+    </div>
+
+    <div class="field">
+      <label for="description">Description (optional, up to 500 characters)</label>
+      <textarea id="description" name="description" rows="3" {{ invalid(errors, 'description') }}>{{ form.description }}</textarea>
+      {{ field_error(errors, 'description') }}
+    </div>
+
+    {% if not item %}
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" name="status" {{ invalid(errors, 'status') }}>
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if s == form.status %}selected{% endif %}>{{ labels[s] }}</option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, 'status') }}
+      </div>
+    {% endif %}
+
+    <button type="submit" data-testid="equipment-submit">Save</button>
+    <a href="{{ url_for('equipment.list_equipment') }}">Cancel</a>
+  </form>
+{% endblock %}

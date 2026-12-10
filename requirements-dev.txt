@@ -2,7 +2,8 @@
 pytest==9.2.0
 pytest-cov==7.1.0
 ruff==0.17.6
-bandit==1.9.4
-pip-audit==2.10.1
-waitress==3.0.2
-mutmut==3.10.0
+# Browser tests (Playwright journeys and axe accessibility scans): pytest -m browser
+pytest-playwright==0.10.0
+axe-playwright-python==0.1.10
+# Used by the reliability tests to talk to a real server process
+requests==2.34.2

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.asset_tag }} | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1 data-testid="equipment-heading">{{ item.asset_tag }}: {{ item.name }}</h1>
+
+  <dl class="details">
+    <dt>Location</dt><dd>{{ item.location }}</dd>
+    <dt>Status</dt><dd><span class="status status-{{ item.status }}" data-testid="equipment-status">{{ labels[item.status] }}</span></dd>
+    <dt>Description</dt><dd>{{ item.description or "None" }}</dd>
+  </dl>
+
+  <p class="actions">
+    <a class="button" href="{{ url_for('faults.new_fault', equipment_id=item.id) }}" data-testid="report-fault-link">Report a fault</a>
+    {% if can_manage %}
+      <a class="button" href="{{ url_for('equipment.edit_equipment', equipment_id=item.id) }}" data-testid="edit-equipment">Edit</a>
+    {% endif %}
+  </p>
+
+  {% if can_manage %}
+    <form method="post" action="{{ url_for('equipment.delete_equipment', equipment_id=item.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="button-danger" data-testid="delete-equipment">Delete {{ item.asset_tag }}</button>
+      <p class="hint">Deleting also removes its bookings, fault reports and maintenance history.</p>
+    </form>
+  {% endif %}
+
+  <h2>Fault reports</h2>
+  {% if item.fault_reports %}
+    <ul data-testid="equipment-faults">
+      {% for fault in item.fault_reports %}
+        <li>#{{ fault.id }} {{ fault.title }} ({{ fault.severity }}, {{ fault.status | replace('_', ' ') }})</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No fault reports.</p>
+  {% endif %}
+
+  <h2>Maintenance tasks</h2>
+  {% if item.maintenance_tasks %}
+    <ul data-testid="equipment-tasks">
+      {% for task in item.maintenance_tasks %}
+        <li>#{{ task.id }} {{ task.description }}, due {{ task.due_date.isoformat() }} ({{ task.status | replace('_', ' ') }})</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No maintenance tasks.</p>
+  {% endif %}
+
+  <p><a href="{{ url_for('equipment.list_equipment') }}">Back to equipment</a></p>
+{% endblock %}

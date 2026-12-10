@@ -1,0 +1,250 @@
+=== app.equipment.x_validate_equipment__mutmut_122
+-        errors, "description", cleaned["description"], "Description", 0, DESCRIPTION_MAX_LENGTH
++        errors, "description", cleaned["description"], None, 0, DESCRIPTION_MAX_LENGTH
+=== app.equipment.x_validate_equipment__mutmut_135
+-        errors, "description", cleaned["description"], "Description", 0, DESCRIPTION_MAX_LENGTH
++        errors, "description", cleaned["description"], "XXDescriptionXX", 0, DESCRIPTION_MAX_LENGTH
+=== app.equipment.x_validate_equipment__mutmut_136
+-        errors, "description", cleaned["description"], "Description", 0, DESCRIPTION_MAX_LENGTH
++        errors, "description", cleaned["description"], "description", 0, DESCRIPTION_MAX_LENGTH
+=== app.equipment.x_validate_equipment__mutmut_137
+-        errors, "description", cleaned["description"], "Description", 0, DESCRIPTION_MAX_LENGTH
++        errors, "description", cleaned["description"], "DESCRIPTION", 0, DESCRIPTION_MAX_LENGTH
+=== app.equipment.x_validate_equipment__mutmut_142
+-        errors["status"] = "Choose a valid status."
++        errors["status"] = None
+=== app.equipment.x_validate_equipment__mutmut_145
+-        errors["status"] = "Choose a valid status."
++        errors["status"] = "XXChoose a valid status.XX"
+=== app.equipment.x_validate_equipment__mutmut_146
+-        errors["status"] = "Choose a valid status."
++        errors["status"] = "choose a valid status."
+=== app.equipment.x_validate_equipment__mutmut_147
+-        errors["status"] = "Choose a valid status."
++        errors["status"] = "CHOOSE A VALID STATUS."
+=== app.equipment.x__escape_like__mutmut_13
+-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
++    return text.replace("XX\\XX", "\\\\").replace("%", "\\%").replace("_", "\\_")
+=== app.equipment.x__escape_like__mutmut_14
+-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
++    return text.replace("\\", "XX\\\\XX").replace("%", "\\%").replace("_", "\\_")
+=== app.equipment.x_search_equipment__mutmut_33
+-                Equipment.asset_tag.ilike(pattern, escape="\\"),
++                Equipment.asset_tag.ilike(pattern, escape=None),
+=== app.equipment.x_search_equipment__mutmut_35
+-                Equipment.asset_tag.ilike(pattern, escape="\\"),
++                Equipment.asset_tag.ilike(pattern, ),
+=== app.equipment.x_search_equipment__mutmut_38
+-                Equipment.name.ilike(pattern, escape="\\"),
++                Equipment.name.ilike(pattern, escape=None),
+=== app.equipment.x_search_equipment__mutmut_40
+-                Equipment.name.ilike(pattern, escape="\\"),
++                Equipment.name.ilike(pattern, ),
+=== app.equipment.x_search_equipment__mutmut_43
+-                Equipment.location.ilike(pattern, escape="\\"),
++                Equipment.location.ilike(pattern, escape=None),
+=== app.equipment.x_search_equipment__mutmut_45
+-                Equipment.location.ilike(pattern, escape="\\"),
++                Equipment.location.ilike(pattern, ),
+=== app.equipment.x_all_locations__mutmut_2
+-    rows = db.session.query(Equipment.location).distinct().order_by(Equipment.location)
++    rows = db.session.query(Equipment.location).distinct().order_by(None)
+=== app.faults.x_validate_fault__mutmut_71
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], None,
+=== app.faults.x_validate_fault__mutmut_84
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], "XXDescriptionXX",
+=== app.faults.x_validate_fault__mutmut_85
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], "description",
+=== app.faults.x_validate_fault__mutmut_86
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], "DESCRIPTION",
+=== app.faults.x_has_duplicate_open_fault__mutmut_7
+-        db.func.lower(FaultReport.title) == title.lower(),
+-    ).first()
++        ).first()
+=== app.faults.x_report_fault__mutmut_33
+-        description=cleaned["description"], severity=cleaned["severity"], status="open",
++        description=cleaned["description"], severity=None, status="open",
+=== app.faults.x_report_fault__mutmut_34
+-        description=cleaned["description"], severity=cleaned["severity"], status="open",
++        description=cleaned["description"], severity=cleaned["severity"], status=None,
+=== app.faults.x_report_fault__mutmut_39
+-        description=cleaned["description"], severity=cleaned["severity"], status="open",
++        description=cleaned["description"], status="open",
+=== app.faults.x_report_fault__mutmut_40
+-        description=cleaned["description"], severity=cleaned["severity"], status="open",
+-    )
++        description=cleaned["description"], severity=cleaned["severity"], )
+=== app.faults.x_report_fault__mutmut_66
+-            status="scheduled",
++            status=None,
+=== app.faults.x_report_fault__mutmut_70
+-            status="scheduled",
+-        ))
++            ))
+=== app.faults.x_report_fault__mutmut_73
+-            description=f"Investigate fault: {cleaned['title']}"[:200],
++            description=f"Investigate fault: {cleaned['title']}"[:201],
+=== app.maintenance.x_overdue_tasks__mutmut_1
+-        .order_by(MaintenanceTask.due_date, MaintenanceTask.id)
++        .order_by(None, MaintenanceTask.id)
+=== app.maintenance.x_overdue_tasks__mutmut_2
+-        .order_by(MaintenanceTask.due_date, MaintenanceTask.id)
++        .order_by(MaintenanceTask.due_date, None)
+=== app.maintenance.x_overdue_tasks__mutmut_3
+-        .order_by(MaintenanceTask.due_date, MaintenanceTask.id)
++        .order_by(MaintenanceTask.id)
+=== app.maintenance.x_overdue_tasks__mutmut_4
+-        .order_by(MaintenanceTask.due_date, MaintenanceTask.id)
++        .order_by(MaintenanceTask.due_date, )
+=== app.maintenance.x_assignable_technicians__mutmut_1
+-    return User.query.filter(User.role.in_(("technician", "admin"))).order_by(User.name).all()
++    return User.query.filter(User.role.in_(("technician", "admin"))).order_by(None).all()
+=== app.maintenance.x_assignable_technicians__mutmut_2
+-    return User.query.filter(User.role.in_(("technician", "admin"))).order_by(User.name).all()
++    return User.query.filter(None).order_by(User.name).all()
+=== app.maintenance.x_assignable_technicians__mutmut_4
+-    return User.query.filter(User.role.in_(("technician", "admin"))).order_by(User.name).all()
++    return User.query.filter(User.role.in_(("XXtechnicianXX", "admin"))).order_by(User.name).all()
+=== app.maintenance.x_assignable_technicians__mutmut_5
+-    return User.query.filter(User.role.in_(("technician", "admin"))).order_by(User.name).all()
++    return User.query.filter(User.role.in_(("TECHNICIAN", "admin"))).order_by(User.name).all()
+=== app.maintenance.x_assignable_technicians__mutmut_6
+-    return User.query.filter(User.role.in_(("technician", "admin"))).order_by(User.name).all()
++    return User.query.filter(User.role.in_(("technician", "XXadminXX"))).order_by(User.name).all()
+=== app.maintenance.x_assignable_technicians__mutmut_7
+-    return User.query.filter(User.role.in_(("technician", "admin"))).order_by(User.name).all()
++    return User.query.filter(User.role.in_(("technician", "ADMIN"))).order_by(User.name).all()
+=== app.maintenance.x_validate_task__mutmut_31
+-    if equipment_id is None or db.session.get(Equipment, equipment_id) is None:
++    if equipment_id is None and db.session.get(Equipment, equipment_id) is None:
+=== app.maintenance.x_validate_task__mutmut_47
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], None,
+=== app.maintenance.x_validate_task__mutmut_60
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], "XXDescriptionXX",
+=== app.maintenance.x_validate_task__mutmut_61
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], "description",
+=== app.maintenance.x_validate_task__mutmut_62
+-        errors, "description", cleaned["description"], "Description",
++        errors, "description", cleaned["description"], "DESCRIPTION",
+=== app.maintenance.x_validate_task__mutmut_97
+-        technician = db.session.get(User, technician_id) if technician_id is not None else None
++        technician = db.session.get(User, technician_id) if (technician_id is not None) or True else None
+=== app.maintenance.x_validate_task__mutmut_110
+-            errors["technician_id"] = "Choose a technician or leave it unassigned."
++            errors["technician_id"] = None
+=== app.maintenance.x_validate_task__mutmut_113
+-            errors["technician_id"] = "Choose a technician or leave it unassigned."
++            errors["technician_id"] = "XXChoose a technician or leave it unassigned.XX"
+=== app.maintenance.x_validate_task__mutmut_114
+-            errors["technician_id"] = "Choose a technician or leave it unassigned."
++            errors["technician_id"] = "choose a technician or leave it unassigned."
+=== app.maintenance.x_validate_task__mutmut_115
+-            errors["technician_id"] = "Choose a technician or leave it unassigned."
++            errors["technician_id"] = "CHOOSE A TECHNICIAN OR LEAVE IT UNASSIGNED."
+=== app.maintenance.x_change_task_status__mutmut_31
+-            MaintenanceTask.equipment_id == equipment.id,
+=== app.maintenance.x_change_task_status__mutmut_32
+-            MaintenanceTask.id != task.id,
+=== app.maintenance.x_change_task_status__mutmut_33
+-            MaintenanceTask.status.in_(OPEN_STATUSES),
+-        ).count()
++            ).count()
+=== app.reports.x__count_by__mutmut_8
+-    counts = dict(db.session.query(column, db.func.count(model.id)).group_by(column).all())
++    counts = dict(db.session.query(column, db.func.count(None)).group_by(column).all())
+=== app.reports.x_build_report__mutmut_49
+-        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 0) + 1
++        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, None) + 1
+=== app.reports.x_build_report__mutmut_51
+-        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 0) + 1
++        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, ) + 1
+=== app.reports.x_build_report__mutmut_52
+-        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 0) + 1
++        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 1) + 1
+=== app.reports.x_build_report__mutmut_65
+-        MaintenanceTask.status == "completed",
+=== app.reports.x_build_report__mutmut_66
+-        MaintenanceTask.completed_at >= period_start,
+=== app.reports.x_build_report__mutmut_67
+-        MaintenanceTask.completed_at < period_end,
+-    ).all()
++        ).all()
+=== app.reports.x_build_report__mutmut_71
+-        MaintenanceTask.completed_at >= period_start,
++        MaintenanceTask.completed_at > period_start,
+=== app.reports.x_build_report__mutmut_72
+-        MaintenanceTask.completed_at < period_end,
++        MaintenanceTask.completed_at <= period_end,
+=== app.reports.x_build_report__mutmut_100
+-            round(100 * in_service / total_equipment, 1) if total_equipment else 0.0
++            round(100 * in_service / total_equipment, None) if total_equipment else 0.0
+=== app.reports.x_build_report__mutmut_102
+-            round(100 * in_service / total_equipment, 1) if total_equipment else 0.0
++            round(100 * in_service / total_equipment, ) if total_equipment else 0.0
+=== app.reports.x_build_report__mutmut_106
+-            round(100 * in_service / total_equipment, 1) if total_equipment else 0.0
++            round(100 * in_service / total_equipment, 2) if total_equipment else 0.0
+=== app.reports.x_report_rows__mutmut_15
+-    rows.append(("equipment", "Availability %", report["availability_percent"]))
++    rows.append(("XXequipmentXX", "Availability %", report["availability_percent"]))
+=== app.reports.x_report_rows__mutmut_16
+-    rows.append(("equipment", "Availability %", report["availability_percent"]))
++    rows.append(("EQUIPMENT", "Availability %", report["availability_percent"]))
+=== app.reports.x_report_rows__mutmut_17
+-    rows.append(("equipment", "Availability %", report["availability_percent"]))
++    rows.append(("equipment", "XXAvailability %XX", report["availability_percent"]))
+=== app.reports.x_report_rows__mutmut_18
+-    rows.append(("equipment", "Availability %", report["availability_percent"]))
++    rows.append(("equipment", "availability %", report["availability_percent"]))
+=== app.reports.x_report_rows__mutmut_19
+-    rows.append(("equipment", "Availability %", report["availability_percent"]))
++    rows.append(("equipment", "AVAILABILITY %", report["availability_percent"]))
+=== app.reports.x_report_rows__mutmut_24
+-    rows += [("unresolved faults", s, n) for s, n in report["unresolved_by_severity"].items()]
++    rows += [("XXunresolved faultsXX", s, n) for s, n in report["unresolved_by_severity"].items()]
+=== app.reports.x_report_rows__mutmut_25
+-    rows += [("unresolved faults", s, n) for s, n in report["unresolved_by_severity"].items()]
++    rows += [("UNRESOLVED FAULTS", s, n) for s, n in report["unresolved_by_severity"].items()]
+=== app.reports.x_report_rows__mutmut_45
+-        ("maintenance", TASK_STATUS_LABELS[s], n) for s, n in report["tasks_by_status"].items()
++        ("XXmaintenanceXX", TASK_STATUS_LABELS[s], n) for s, n in report["tasks_by_status"].items()
+=== app.reports.x_report_rows__mutmut_46
+-        ("maintenance", TASK_STATUS_LABELS[s], n) for s, n in report["tasks_by_status"].items()
++        ("MAINTENANCE", TASK_STATUS_LABELS[s], n) for s, n in report["tasks_by_status"].items()
+=== app.reports.x_report_rows__mutmut_50
+-    rows.append(("maintenance", "Total", report["tasks_total"]))
++    rows.append(("XXmaintenanceXX", "Total", report["tasks_total"]))
+=== app.reports.x_report_rows__mutmut_51
+-    rows.append(("maintenance", "Total", report["tasks_total"]))
++    rows.append(("MAINTENANCE", "Total", report["tasks_total"]))
+=== app.reports.x_report_rows__mutmut_52
+-    rows.append(("maintenance", "Total", report["tasks_total"]))
++    rows.append(("maintenance", "XXTotalXX", report["tasks_total"]))
+=== app.reports.x_report_rows__mutmut_53
+-    rows.append(("maintenance", "Total", report["tasks_total"]))
++    rows.append(("maintenance", "total", report["tasks_total"]))
+=== app.reports.x_report_rows__mutmut_54
+-    rows.append(("maintenance", "Total", report["tasks_total"]))
++    rows.append(("maintenance", "TOTAL", report["tasks_total"]))
+=== app.reports.x_report_rows__mutmut_66
+-    rows.append(("maintenance", "Completed on time in period", report["completed_on_time"]))
++    rows.append(("XXmaintenanceXX", "Completed on time in period", report["completed_on_time"]))
+=== app.reports.x_report_rows__mutmut_67
+-    rows.append(("maintenance", "Completed on time in period", report["completed_on_time"]))
++    rows.append(("MAINTENANCE", "Completed on time in period", report["completed_on_time"]))
+=== app.reports.x_report_rows__mutmut_68
+-    rows.append(("maintenance", "Completed on time in period", report["completed_on_time"]))
++    rows.append(("maintenance", "XXCompleted on time in periodXX", report["completed_on_time"]))
+=== app.reports.x_report_rows__mutmut_69
+-    rows.append(("maintenance", "Completed on time in period", report["completed_on_time"]))
++    rows.append(("maintenance", "completed on time in period", report["completed_on_time"]))
+=== app.reports.x_report_rows__mutmut_70
+-    rows.append(("maintenance", "Completed on time in period", report["completed_on_time"]))
++    rows.append(("maintenance", "COMPLETED ON TIME IN PERIOD", report["completed_on_time"]))

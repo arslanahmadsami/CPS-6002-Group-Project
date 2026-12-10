@@ -2,7 +2,7 @@
 # without running the code. CI fails if it finds any.
 target-version = "py310"
 line-length = 100
-exclude = [".venv", "venv"]
+exclude = [".venv", "venv", "mutants"]
 
 [lint]
 # E/W: style errors and warnings (PEP 8)

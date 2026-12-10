@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment | Lab Equipment System{% endblock %}
+
+{% block content %}
+  <h1>Equipment</h1>
+
+  {% if can_manage %}
+    <p><a class="button" href="{{ url_for('equipment.new_equipment') }}" data-testid="add-equipment">Add equipment</a></p>
+  {% endif %}
+
+  <form method="get" role="search" aria-label="Search equipment" class="search-form" data-testid="search-form">
+    <div class="field">
+      <label for="q">Search</label>
+      <input type="search" id="q" name="q" value="{{ query }}" maxlength="100"
+             aria-describedby="q-hint" data-testid="search-input">
+      <p class="hint" id="q-hint">Asset tag, name, location or description</p>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status" data-testid="search-status">
+        <option value="">Any status</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ labels[s] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="location">Location</label>
+      <select id="location" name="location" data-testid="search-location">
+        <option value="">Any location</option>
+        {% for loc in locations %}
+          <option value="{{ loc }}" {% if loc == location %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" data-testid="search-submit">Search</button>
+    <a href="{{ url_for('equipment.list_equipment') }}">Clear</a>
+  </form>
+
+  {% if error %}
+    <p class="error" role="alert" data-testid="search-error">{{ error }}</p>
+  {% endif %}
+
+  <p role="status" data-testid="result-count">{{ equipment | length }} item{{ '' if equipment | length == 1 else 's' }} found.</p>
+
+  {% if equipment %}
+    <div class="table-scroll" role="region" aria-label="Equipment inventory" tabindex="0">
+      <table data-testid="equipment-table">
+        <caption>Equipment inventory</caption>
+        <thead>
+          <tr>
+            <th scope="col">Asset tag</th>
+            <th scope="col">Name</th>
+            <th scope="col">Location</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in equipment %}
+            <tr data-testid="equipment-row-{{ item.asset_tag }}">
+              <td><a href="{{ url_for('equipment.view_equipment', equipment_id=item.id) }}">{{ item.asset_tag }}</a></td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.location }}</td>
+              <td><span class="status status-{{ item.status }}">{{ labels[item.status] }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

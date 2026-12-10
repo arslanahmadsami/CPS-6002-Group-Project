@@ -63,6 +63,35 @@ jobs:
           name: test-reports
           path: reports/
 
+  browser:
+    name: Browser tests (Playwright + axe)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Run end-to-end and accessibility tests
+        run: pytest -m browser --junitxml=reports/browser-junit.xml --tracing=retain-on-failure
+
+      - name: Save browser test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-reports
+          path: |
+            reports/
+            test-results/
+
   security:
     name: Security scans (Bandit, pip-audit)
     runs-on: ubuntu-latest

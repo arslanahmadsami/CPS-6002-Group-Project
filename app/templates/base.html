@@ -23,6 +23,18 @@
         {% if can('manage_users') %}
           <li><a href="{{ url_for('users.list_users') }}" data-testid="nav-users">Users</a></li>
         {% endif %}
+        {% if can('view_equipment') %}
+          <li><a href="{{ url_for('equipment.list_equipment') }}" data-testid="nav-equipment">Equipment</a></li>
+        {% endif %}
+                {% if can('report_fault') %}
+          <li><a href="{{ url_for('faults.list_faults') }}" data-testid="nav-faults">Faults</a></li>
+        {% endif %}
+                {% if can('manage_maintenance') %}
+          <li><a href="{{ url_for('maintenance.list_tasks') }}" data-testid="nav-maintenance">Maintenance</a></li>
+        {% endif %}
+                {% if can('view_reports') %}
+          <li><a href="{{ url_for('reports.summary') }}" data-testid="nav-reports">Reports</a></li>
+        {% endif %}
       </ul>
     </nav>
     <div class="account">

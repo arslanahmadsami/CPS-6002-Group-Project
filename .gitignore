@@ -20,7 +20,7 @@ instance/
 .coverage
 htmlcov/
 coverage.xml
-reports/
+/reports/
 
 # Editors and OS files
 .vscode/
@@ -28,14 +28,13 @@ reports/
 .DS_Store
 Thumbs.db
 
-# End-to-end tests (Cypress)
+# Mutation testing and test/performance output
+/mutants/
+/perf.db
 node_modules/
 cypress/screenshots/
 cypress/videos/
 cypress/downloads/
 cypress/reports/
-
-# Performance test results (summaries are copied to docs/evidence)
 perf/results/
 jmeter.log
-mutants/

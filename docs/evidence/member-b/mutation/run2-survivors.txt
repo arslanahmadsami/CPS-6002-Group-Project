@@ -1,0 +1,46 @@
+=== app.equipment.x_search_equipment__mutmut_33
+-                Equipment.asset_tag.ilike(pattern, escape="\\"),
++                Equipment.asset_tag.ilike(pattern, escape=None),
+=== app.equipment.x_search_equipment__mutmut_35
+-                Equipment.asset_tag.ilike(pattern, escape="\\"),
++                Equipment.asset_tag.ilike(pattern, ),
+=== app.faults.x_report_fault__mutmut_34
+-        description=cleaned["description"], severity=cleaned["severity"], status="open",
++        description=cleaned["description"], severity=cleaned["severity"], status=None,
+=== app.faults.x_report_fault__mutmut_40
+-        description=cleaned["description"], severity=cleaned["severity"], status="open",
+-    )
++        description=cleaned["description"], severity=cleaned["severity"], )
+=== app.faults.x_report_fault__mutmut_66
+-            status="scheduled",
++            status=None,
+=== app.faults.x_report_fault__mutmut_70
+-            status="scheduled",
+-        ))
++            ))
+=== app.faults.x_report_fault__mutmut_73
+-            description=f"Investigate fault: {cleaned['title']}"[:200],
++            description=f"Investigate fault: {cleaned['title']}"[:201],
+=== app.maintenance.x_overdue_tasks__mutmut_2
+-        .order_by(MaintenanceTask.due_date, MaintenanceTask.id)
++        .order_by(MaintenanceTask.due_date, None)
+=== app.maintenance.x_overdue_tasks__mutmut_4
+-        .order_by(MaintenanceTask.due_date, MaintenanceTask.id)
++        .order_by(MaintenanceTask.due_date, )
+=== app.maintenance.x_validate_task__mutmut_97
+-        technician = db.session.get(User, technician_id) if technician_id is not None else None
++        technician = db.session.get(User, technician_id) if (technician_id is not None) or True else None
+=== app.maintenance.x_change_task_status__mutmut_32
+-            MaintenanceTask.id != task.id,
+=== app.reports.x__count_by__mutmut_8
+-    counts = dict(db.session.query(column, db.func.count(model.id)).group_by(column).all())
++    counts = dict(db.session.query(column, db.func.count(None)).group_by(column).all())
+=== app.reports.x_build_report__mutmut_49
+-        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 0) + 1
++        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, None) + 1
+=== app.reports.x_build_report__mutmut_51
+-        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 0) + 1
++        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, ) + 1
+=== app.reports.x_build_report__mutmut_52
+-        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 0) + 1
++        unresolved_by_severity[fault.severity] = unresolved_by_severity.get(fault.severity, 1) + 1
