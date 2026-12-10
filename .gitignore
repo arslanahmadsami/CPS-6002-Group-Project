@@ -30,5 +30,11 @@ Thumbs.db
 
 # Mutation testing and test/performance output
 /mutants/
-/reports/
 /perf.db
+node_modules/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+cypress/reports/
+perf/results/
+jmeter.log

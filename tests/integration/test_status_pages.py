@@ -1,9 +1,7 @@
 """Equipment status pages (R5.3, R5.4, R8.1), TC-S-18 to TC-S-22 and TC-K-03."""
 
-import pytest
-
 from app.extensions import db
-from app.models import Equipment
+from app.models import AuditEvent, Equipment
 
 
 def status_of(item):
@@ -60,10 +58,8 @@ def test_tc_s_22_staff_see_statuses_without_controls(client, users, equipment, l
     assert b'name="status"' not in response.data
 
 
-@pytest.mark.xfail(reason="Known issue #10: no audit trail for status changes (R8.1)", strict=True)
+# Regression test for #10
 def test_tc_k_03_status_change_is_recorded_in_audit_trail(client, users, equipment, login):
-    from app.models import AuditEvent  # added by the fix
-
     login("technician@test.example")
     client.post(f"/status/{equipment['available'].id}", data={"status": "under_maintenance"})
 

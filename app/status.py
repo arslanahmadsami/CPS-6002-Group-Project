@@ -4,9 +4,12 @@ The allowed status changes are kept in one table, ALLOWED_TRANSITIONS,
 so the page and the tests use exactly the same rules.
 """
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+import logging
+
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
+from app.audit import record
 from app.extensions import db
 from app.models import EQUIPMENT_STATUSES, Equipment
 from app.permissions import can, permission_required
@@ -81,16 +84,19 @@ def update_status(equipment_id):
 
     error = change_status(equipment, new_status)
     if error:
-        current_app.logger.warning(
-            "Refused status change for %s from %s to %r by %s: %s",
-            equipment.asset_tag, old_status, new_status, current_user.email, error,
+        record(
+            "status_change_refused",
+            f"{equipment.asset_tag}: {old_status} -> {new_status[:30]!r}",
+            user=current_user,
+            level=logging.WARNING,
         )
         flash(error, "error")
     else:
         db.session.commit()
-        current_app.logger.info(
-            "Status of %s changed from %s to %s by %s",
-            equipment.asset_tag, old_status, new_status, current_user.email,
+        record(
+            "status_change",
+            f"{equipment.asset_tag}: {old_status} -> {new_status}",
+            user=current_user,
         )
         flash(
             f"{equipment.asset_tag} is now {STATUS_LABELS[new_status].lower()}.", "success"

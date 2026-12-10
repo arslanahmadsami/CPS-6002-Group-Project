@@ -50,6 +50,8 @@ jobs:
           pytest
           --junitxml=reports/junit.xml
           --cov=app
+          --cov-branch
+          --cov-fail-under=85
           --cov-report=term-missing
           --cov-report=xml:reports/coverage.xml
           --cov-report=html:reports/htmlcov
@@ -89,3 +91,180 @@ jobs:
           path: |
             reports/
             test-results/
+
+  security:
+    name: Security scans (Bandit, pip-audit)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Bandit (security problems in our code)
+        run: |
+          mkdir -p reports
+          bandit -r app | tee reports/bandit.txt
+
+      - name: pip-audit (known vulnerabilities in our packages)
+        run: pip-audit -r requirements.txt | tee reports/pip-audit.txt
+
+      - name: Save security reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-reports
+          path: reports/
+
+  e2e:
+    name: E2E tests (Cypress, Chrome)
+    runs-on: ubuntu-latest
+    needs: test
+    env:
+      SECRET_KEY: ci-only-secret-key
+      SEED_PASSWORD: ci-sample-password
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Install Cypress and the Cucumber plugin
+        run: npm ci
+
+      - name: Start the app with sample data
+        run: |
+          python -m flask --app app seed
+          nohup python -m flask --app app run --port 5000 > flask.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl -sf http://127.0.0.1:5000/health && exit 0
+            sleep 1
+          done
+          cat flask.log
+          exit 1
+
+      - name: Run the Gherkin scenarios
+        run: npx cypress run --browser chrome
+
+      - name: Save E2E reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-reports
+          path: |
+            cypress/reports/
+            cypress/screenshots/
+          if-no-files-found: ignore  browser:
+    name: Browser tests (Playwright + axe)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Run end-to-end and accessibility tests
+        run: pytest -m browser --junitxml=reports/browser-junit.xml --tracing=retain-on-failure
+
+      - name: Save browser test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-reports
+          path: |
+            reports/
+            test-results/
+
+  security:
+    name: Security scans (Bandit, pip-audit)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Bandit (security problems in our code)
+        run: |
+          mkdir -p reports
+          bandit -r app | tee reports/bandit.txt
+
+      - name: pip-audit (known vulnerabilities in our packages)
+        run: pip-audit -r requirements.txt | tee reports/pip-audit.txt
+
+      - name: Save security reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-reports
+          path: reports/
+
+  e2e:
+    name: E2E tests (Cypress, Chrome)
+    runs-on: ubuntu-latest
+    needs: test
+    env:
+      SECRET_KEY: ci-only-secret-key
+      SEED_PASSWORD: ci-sample-password
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Install Cypress and the Cucumber plugin
+        run: npm ci
+
+      - name: Start the app with sample data
+        run: |
+          python -m flask --app app seed
+          nohup python -m flask --app app run --port 5000 > flask.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl -sf http://127.0.0.1:5000/health && exit 0
+            sleep 1
+          done
+          cat flask.log
+          exit 1
+
+      - name: Run the Gherkin scenarios
+        run: npx cypress run --browser chrome
+
+      - name: Save E2E reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-reports
+          path: |
+            cypress/reports/
+            cypress/screenshots/
+          if-no-files-found: ignore

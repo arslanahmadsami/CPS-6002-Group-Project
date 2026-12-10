@@ -1,9 +1,10 @@
-"""Booking pages (R2.1, R2.5 to R2.8), TC-E-05 and TC-G-01 to TC-G-09."""
+"""Booking pages (R2.1, R2.4 to R2.8), TC-E-05 and TC-G-01 to TC-G-10."""
 
 from datetime import date, datetime, time, timedelta
 
 import pytest
 
+from app import booking as booking_module
 from app.extensions import db
 from app.models import Booking
 
@@ -141,3 +142,23 @@ def test_tc_g_09_admin_cancels_another_users_booking(
     client.post(f"/bookings/{booking.id}/cancel")
 
     assert status_of(booking) == "cancelled"
+
+
+# Regression test for the double-booking race found by the concurrency test (R2.4)
+def test_tc_g_10_clash_check_and_save_run_under_the_booking_lock(
+    client, users, equipment, login, monkeypatch
+):
+    lock_held = []
+    real_check = booking_module.booking_errors
+
+    def check_and_note_lock(*args, **kwargs):
+        lock_held.append(booking_module.BOOKING_LOCK.locked())
+        return real_check(*args, **kwargs)
+
+    monkeypatch.setattr(booking_module, "booking_errors", check_and_note_lock)
+    login("staff@test.example")
+
+    client.post("/bookings/new", data=booking_form(equipment["available"]))
+
+    assert lock_held == [True]
+    assert Booking.query.count() == 1

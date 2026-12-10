@@ -23,6 +23,10 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
+    # Keep log lines in instance/app.log (git-ignored). Set LOG_FILE to change the path.
+    LOG_TO_FILE = True
+    LOG_FILE = os.environ.get("LOG_FILE")
+
     TESTING = False
 
 
@@ -36,3 +40,5 @@ class TestConfig(Config):
     # CSRF tokens are switched off so tests can submit forms directly.
     # To test the CSRF protection itself, create the app with this set to True.
     WTF_CSRF_ENABLED = False
+    # Tests check log lines with caplog instead of writing a file.
+    LOG_TO_FILE = False

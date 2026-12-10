@@ -21,7 +21,7 @@ Feature: Logging in
     Given I am on the login page
     When I log in as "<email>" with password "<password>"
     Then I see the error "Invalid email or password"
-    And I am not logged in
+    And I am still logged out
 
     Examples:
       | email                   | password       |
@@ -41,13 +41,13 @@ Feature: Logging in
     And going to "/bookings/" sends me to the login page
 
   # R6.6: fails until the lockout fix (issue #7)
-  @known-issue
+  # R6.6, regression check for #7
   Scenario: An account is locked after 5 failed logins
     Given I am on the login page
     When I log in as "priya.shah@lab.example" with a wrong password 5 times
     And I log in as "priya.shah@lab.example" with the sample password
     Then I see the error "This account is temporarily locked. Try again later."
-    And I am not logged in
+    And I am still logged out
 ```
 
 ## Feature: Access by role (R6.2, R6.3, R6.5)
@@ -72,7 +72,7 @@ Feature: Access by role
   Scenario: A logged-out user is sent to the login page
     Given I am not logged in
     When I go to "/bookings/"
-    Then I am on the login page
+    Then I am sent to the login page
     And I see "Please log in to see that page."
 
   Scenario: An admin adds a new user

@@ -30,6 +30,9 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     role = db.Column(db.String(20), nullable=False, default="staff")
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    # Account lockout (R6.6)
+    failed_logins = db.Column(db.Integer, nullable=False, default=0)
+    locked_until = db.Column(db.DateTime, nullable=True)
 
     bookings = db.relationship("Booking", back_populates="user")
     fault_reports = db.relationship("FaultReport", back_populates="reported_by")
@@ -130,3 +133,20 @@ class MaintenanceTask(db.Model):
 
     def __repr__(self):
         return f"<MaintenanceTask {self.id} due={self.due_date} ({self.status})>"
+
+
+class AuditEvent(db.Model):
+    """A lasting record of who did what and when (R8.1)."""
+
+    __tablename__ = "audit_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    action = db.Column(db.String(50), nullable=False)
+    details = db.Column(db.String(255), nullable=False, default="")
+
+    user = db.relationship("User")
+
+    def __repr__(self):
+        return f"<AuditEvent {self.action} by user {self.user_id}>"

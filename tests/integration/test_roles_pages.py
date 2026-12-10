@@ -87,7 +87,7 @@ def test_tc_p_09_invalid_role_is_refused(client, users, login):
     assert User.query.filter_by(email="new.person@test.example").first() is None
 
 
-@pytest.mark.xfail(reason="Known issue #7: no lockout after failed logins (R6.6)", strict=True)
+# Regression test for #7
 def test_tc_k_01_account_locked_after_5_failed_logins(users, login):
     for _ in range(5):
         login("staff@test.example", "wrong-password")
@@ -98,7 +98,7 @@ def test_tc_k_01_account_locked_after_5_failed_logins(users, login):
     assert b"This account is temporarily locked. Try again later." in response.data
 
 
-@pytest.mark.xfail(reason="Known issue #16: typed email written to the log (R8.2)", strict=True)
+# Regression test for #16
 def test_tc_k_02_failed_login_does_not_log_full_email(users, login, caplog):
     login("staff@test.example", "wrong-password")
 

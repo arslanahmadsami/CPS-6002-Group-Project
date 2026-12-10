@@ -1,0 +1,24 @@
+{
+  "name": "lab-equipment-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end tests (Cypress with Cucumber) for the Lab Equipment System",
+  "scripts": {
+    "cy:open": "cypress open",
+    "e2e": "cypress run --browser chrome",
+    "e2e:edge": "cypress run --browser edge"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "2.2.8",
+    "cypress": "15.21.2",
+    "esbuild": "0.28.2"
+  },
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": "cypress/support/step_definitions/**/*.js",
+    "html": {
+      "enabled": true,
+      "output": "cypress/reports/cucumber-report.html"
+    }
+  }
+}

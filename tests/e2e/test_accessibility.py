@@ -137,7 +137,7 @@ def test_report_a_fault_using_only_the_keyboard(page, log_in):
     log_in(STAFF)
     page.goto("/faults/new")
     page.get_by_label("Equipment").focus()
-    page.keyboard.type("B")                               # first equipment item (BAL-001); typing works on every OS
+    page.keyboard.type("B")  # first item (BAL-001)
     page.keyboard.press("Tab")
     page.keyboard.type("Keyboard only report")
     page.keyboard.press("Tab")

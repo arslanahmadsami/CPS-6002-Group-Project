@@ -15,6 +15,7 @@
   <main id="main-content">
     <h1 data-testid="server-error-heading">Something went wrong</h1>
     <p>The system could not complete your request. Nothing was saved. Please try again in a moment.</p>
+    <p>If the problem continues, report it with this reference: <strong data-testid="error-reference">{{ request_id }}</strong></p>
     <p><a href="{{ url_for('main.index') }}">Go to the home page</a></p>
   </main>
 </body>

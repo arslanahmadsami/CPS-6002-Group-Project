@@ -2,8 +2,10 @@
 
 import re
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 
+from app.audit import record
 from app.extensions import db
 from app.models import ROLES, User
 from app.permissions import permission_required
@@ -69,7 +71,7 @@ def new_user():
             user.set_password(form["password"])
             db.session.add(user)
             db.session.commit()
-            current_app.logger.info("User %s (%s) created", user.email, user.role)
+            record("user_created", f"user {user.id} ({user.role})", user=current_user)
             flash(f"User {user.email} created.", "success")
             return redirect(url_for("users.list_users"))
 
