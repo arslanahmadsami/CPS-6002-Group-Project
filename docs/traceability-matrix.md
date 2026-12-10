@@ -42,8 +42,9 @@ to its requirements (`docs/risk-register.md`). E2E features come from
 | R6.6 | R-04: Brute-force password guessing: no lockout after repeated failed logins | TC-K-01, TC-L-01 to TC-L-07, TC-L-10 to TC-L-13 | 12 Pass | Logging in | #7 | Mitigated |
 | R6.6 | R-32: Someone locks a colleague's account on purpose with 5 wrong passwords (denial of service) | None (see the risk register) | No test cases | Logging in | - | Accepted |
 | R8 | R-31: Pages become too slow under load | None (see the risk register) | No test cases | - | #23 | Mitigated |
-| R8.1 | R-11: No lasting audit trail: nobody can prove who changed a status | TC-K-03, TC-L-08, TC-L-14, TC-A-07, TC-A-08, TC-A-11 to TC-A-16 | 11 Pass | - | #10 | Mitigated |
-| R8.2 | R-10: The email typed at login (or a password typed by mistake) is written to the log | TC-K-02, TC-A-01 to TC-A-06, TC-A-08 to TC-A-10 | 10 Pass | - | #16 | Mitigated |
+| R8 | R-38: Error pages reveal internal details (error messages, code paths) to users | TC-ERR-02 | 1 Pass | - | - | Closed |
+| R8.1 | R-11: No lasting audit trail: nobody can prove who changed a status | TC-K-03, TC-L-08, TC-L-14, TC-A-07, TC-A-08, TC-A-11 to TC-A-16, TC-LOG-01 | 12 Pass | - | #10 | Mitigated |
+| R8.2 | R-10: The email typed at login (or a password typed by mistake) is written to the log | TC-K-02, TC-A-01 to TC-A-06, TC-A-08 to TC-A-10, TC-LOG-02 | 11 Pass | - | #16 | Mitigated |
 
 **Test cases in the test case files:** 176 (176 Pass).
-**Test cases not linked to a risk:** TC-SM-01, TC-SM-02, TC-SM-03, TC-SM-04, TC-LOG-01, TC-LOG-02, TC-ERR-01, TC-ERR-02.
+**Test cases not linked to a risk:** TC-SM-01, TC-SM-02, TC-SM-03, TC-SM-04, TC-ERR-01.

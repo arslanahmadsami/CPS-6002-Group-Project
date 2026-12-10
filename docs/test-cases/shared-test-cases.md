@@ -33,16 +33,16 @@ TC-K-02 (#16) and TC-K-03 (#10) in `arslan-test-cases.md` are the original known
 
 Integration level, `tests/integration/test_audit_logging.py`.
 
-| Test ID | Test | Expected | Result |
-|---|---|---|---|
-| TC-LOG-01 | Two requests | Each response has an 8-character `X-Request-ID`, and they differ | Pass |
-| TC-LOG-02 | Failed login with the log file switched on | The log line contains the request ID and `failed_login`, but not the email | Pass |
+| Test ID | Risk | Test | Expected | Result |
+|---|---|---|---|---|
+| TC-LOG-01 | R-11 | Two requests | Each response has an 8-character `X-Request-ID`, and they differ | Pass |
+| TC-LOG-02 | R-10 | Failed login with the log file switched on | The log line contains the request ID and `failed_login`, but not the email | Pass |
 
 ## C. Error pages (R8, error handling)
 
 Integration level, `tests/integration/test_audit_logging.py`.
 
-| Test ID | Test | Expected | Result |
-|---|---|---|---|
-| TC-ERR-01 | Open a page that does not exist | 404 with "Page not found" | Pass |
-| TC-ERR-02 | A page raises an unexpected error | 500 with "Something went wrong" and the request ID as reference; no internal details shown; full error in the log | Pass |
+| Test ID | Risk | Test | Expected | Result |
+|---|---|---|---|---|
+| TC-ERR-01 | | Open a page that does not exist | 404 with "Page not found" | Pass |
+| TC-ERR-02 | R-38 | A page raises an unexpected error | 500 with "Something went wrong" and the request ID as reference; no internal details shown; full error in the log | Pass |

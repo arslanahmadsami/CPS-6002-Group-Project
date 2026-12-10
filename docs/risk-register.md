@@ -54,6 +54,7 @@
 | R-35 | Equipment can be reserved years ahead (no limit), blocking it for others | R2.2 | Exploratory testing (EX-02) | - | Exploratory session 1 | A booking on 1 June 2099 was accepted. R2 sets no limit, so this is a requirements gap, not a defect | | Accepted (question for the lab) | 2 | 2 | 4 | Low |
 | R-36 | After logout, a browser could show a cached copy of a logged-in page on a shared computer (no `Cache-Control` header) | R6.1 | Exploratory testing (EX-06) | - | Exploratory session 1 | Not seen in Chrome: Back after logout went to the login page. Other browsers not checked yet | | Open (check in Edge) | 2 | 3 | 6 | Low |
 | R-37 | Users are misled about what the system does: the home page promises inventory, fault reports and maintenance, which are not in the app | R1, R3, R4 | Exploratory testing (EX-08) | - | Exploratory session 2 | Confirmed on the home page. The fix is a one-line text change | | Open (fix before release) | 5 | 2 | 10 | Medium |
+| R-38 | Error pages reveal internal details (error messages, code paths) to users | R8 | Step 11 (error pages) | - | TC-ERR-02 | The 500 page shows only "Something went wrong" and a request ID; the full error goes to the log only; no defect | | Closed | 1 | 3 | 3 | Low |
 
 ## Summary of v3
 
@@ -61,6 +62,7 @@
 - Two accepted risks were confirmed again as visible to users: R-25 (bookings stay active when equipment goes out of service, EX-09) and R-26 ("Booked" status not linked to bookings, EX-10).
 - Accessibility: Lighthouse 100 on all 5 pages, the booking journey works with the keyboard only, and the pages are readable at 200% zoom; the remaining points are Low (`docs/accessibility-usability-check.md`).
 - **Still no High risks.** Medium risks: the 9 from v2 plus R-37.
+- R-38 added so that the error-page test TC-ERR-02 traces to a risk (information disclosure); tested, no defect.
 
 ## Summary of v2
 
